@@ -20,7 +20,7 @@ export const createRemotes = (runtime: PluginRuntime) => {
       remotes: async signal =>
         (await runtime.jm.fork.getForks(runtime.combineSignal(signal))).Server.map(url => ({
           name: url,
-          url,
+          url: URL.canParse(url) ? url : `https://${url}`,
         })),
       async test(url, signal) {
         const response = await fetch(`${url}/media/photos/1205243/00001.webp`, {

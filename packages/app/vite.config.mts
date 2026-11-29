@@ -31,14 +31,10 @@ export default defineConfig({
     return [
       tailwindcss(),
       deltaComic({
-        protocolVersion: 2,
         id: pluginName,
         name: '禁漫天堂',
-        author: 'wenxig',
+        author: packageJson.author.name,
         description: packageJson.description,
-        client: { entry: 'index.js' },
-
-        resources: [],
         version: packageJson.version,
       }),
     ]
@@ -66,5 +62,5 @@ export default defineConfig({
       },
     },
   },
-  server: { host: true, port: 6175, strictPort: true },
+  server: { host: true, port: 6173, strictPort: true },
 }).withVue({})

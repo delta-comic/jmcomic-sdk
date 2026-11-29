@@ -43,11 +43,11 @@ const normalizeTime = (value: number | string | undefined): number | undefined =
   return Number.isNaN(parsed) ? undefined : parsed
 }
 
-export const image = (path: string, meta?: Record<string, unknown>): UniImageRaw => ({
+export const image = (comicId: string, meta?: Record<string, unknown>): UniImageRaw => ({
   $$plugin: pluginName,
   $$meta: meta,
   forkNamespace: 'jmcomic.remotes.images',
-  path,
+  path: `/media/photos/${comicId}`,
 })
 
 const categories = (values: string[], group: string, method: string = searchKeys.keyword) =>

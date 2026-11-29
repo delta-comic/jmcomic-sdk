@@ -42,7 +42,9 @@ export class Fork {
       return this.decryptResponse(encrypted)
     } catch (error) {
       if (signal?.aborted) throw createAbortError()
-      throw new JmApiError('NO_AVAILABLE_FORK', '无法获取禁漫分流列表', undefined, { cause: error })
+      throw new JmApiError('NO_AVAILABLE_FORK', '无法获取服务器分流列表', undefined, {
+        cause: error,
+      })
     } finally {
       signal?.removeEventListener('abort', abortAll)
     }
@@ -56,7 +58,7 @@ export class Fork {
 
     const results = await Promise.all(
       urls.map(async url => {
-        const startedAt = this.sdk.config.now()
+        const startedAt = Date.now()
         try {
           await ky.get(this.sdk.config.forkTestPath, {
             baseUrl: url,
@@ -64,7 +66,7 @@ export class Fork {
             timeout: this.sdk.config.requestTimeout,
             retry: 0,
           })
-          return { url, latency: this.sdk.config.now() - startedAt }
+          return { url, latency: Date.now() - startedAt }
         } catch {
           return undefined
         }
@@ -74,7 +76,7 @@ export class Fork {
     const fastest = results
       .filter((value): value is { url: string; latency: number } => value !== undefined)
       .sort((left, right) => left.latency - right.latency)[0]
-    if (!fastest) throw new JmApiError('NO_AVAILABLE_FORK', '没有可用的禁漫分流')
+    if (!fastest) throw new JmApiError('NO_AVAILABLE_FORK', '没有可用的服务器分流')
     this.sdk.config.requestUsingFork = fastest.url
     return fastest.url
   }
@@ -93,10 +95,5 @@ export class Fork {
       if (error instanceof JmApiError) throw error
       throw new JmApiError('DECRYPTION_FAILED', '分流列表解密失败', 'forks', { cause: error })
     }
-  }
-
-  /** @deprecated 使用 decryptResponse。 */
-  public decryptionResponse(inputBase64: string): Forks {
-    return this.decryptResponse(inputBase64)
   }
 }

@@ -90,7 +90,7 @@ export class Promote {
       'get',
       this.sdk.config.apiPath.promote.random,
       z.array(sCommonComic),
-      { signal, searchParams: { time: this.sdk.config.now() } },
+      { signal, searchParams: { time: Date.now() } },
     )
   }
 

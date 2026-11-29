@@ -36,8 +36,8 @@ export interface JMComicOptions {
   timeout?: number
   retry?: number
   session?: JmSession
+  checkResponse?: boolean
   imageDecoder?: ImageDecoder
-  now?: () => number
 }
 
 export interface PageResult<T> {

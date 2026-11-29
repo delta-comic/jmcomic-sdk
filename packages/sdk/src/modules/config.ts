@@ -40,15 +40,17 @@ const apiPath = {
 } as const
 
 export class Config {
-  public readonly forkSources = [
+  // fork (for sdk fork source is outdated, so you can change it to true fork source)
+  public forkSources = [
     'https://rup4a04-c01.tos-ap-southeast-1.bytepluses.com',
     'https://rup4a04-c02.tos-cn-hongkong.bytepluses.com',
   ]
-  public readonly forkSecret = 'diosfjckwpqpdfjkvnqQjsik'
-  public readonly forkPath = 'newsvr-2025.txt'
-  public readonly forkTestPath = '/promote_list'
-  public readonly apiPath = apiPath
-  public readonly now: () => number
+  public forkSecret = 'diosfjckwpqpdfjkvnqQjsik'
+  public forkPath = 'newsvr-2025.txt'
+  public forkTestPath = '/promote_list'
+  public apiPath = apiPath
+  // request
+  public requestIsCheckResponse = false
   public requestTimeout: number
   public requestRetry: number
   public requestUsingFork: string
@@ -57,6 +59,6 @@ export class Config {
     this.requestTimeout = options.timeout ?? 10_000
     this.requestRetry = options.retry ?? 2
     this.requestUsingFork = options.baseUrl ?? ''
-    this.now = options.now ?? Date.now
+    this.requestIsCheckResponse = options.checkResponse ?? false
   }
 }
