@@ -196,7 +196,7 @@ vp run @delta-comic/jmcomic-sdk#build
 vp test run --project sdk
 ```
 
-`src/model/*.ts` 通过组合 Zod 字段定义响应模型。SDK 在解密后解析业务响应，公开类型由解析结果推导。
+`src/model/*.ts` 通过组合 Zod 字段定义响应模型。请求器默认返回解密后的数据。通过 `new JMComic({ checkResponse: true })` 启用响应校验和字段规范化，也可以在运行时设置 `jm.config.requestIsCheckResponse`。
 
 ## License
 

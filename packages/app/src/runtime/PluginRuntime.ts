@@ -27,7 +27,7 @@ const parseSession = (value: unknown): JmSession | undefined => {
 }
 
 export class PluginRuntime {
-  public readonly jm = new JMComic()
+  public readonly jm = new JMComic({ checkResponse: true })
   public categories?: CategoriesResult
   public promotes: PromoteItem[] = []
   public weekBest?: WeekBest

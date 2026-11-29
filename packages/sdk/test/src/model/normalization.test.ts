@@ -21,9 +21,13 @@ it('normalizes mixed representations through the comic search endpoint', async (
   )
   try {
     const sdk = new JMComic({ baseUrl: 'https://example.test' })
-    await expect(
-      sdk.comic.searchByCategory({ page: 1, category: '', order: SortType.Relate }),
-    ).resolves.toMatchObject({
+    const query = { page: 1, category: '', order: SortType.Relate }
+    await expect(sdk.comic.searchByCategory(query)).resolves.toMatchObject({
+      total: '2',
+      list: [comic, { ...comic, id: 43, liked: 1, is_favorite: false }],
+    })
+    sdk.config.requestIsCheckResponse = true
+    await expect(sdk.comic.searchByCategory(query)).resolves.toMatchObject({
       total: 2,
       list: [
         {

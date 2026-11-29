@@ -91,7 +91,9 @@ export class Requester {
   ): Promise<T> {
     try {
       const value = await this.create()[method](endpoint, options).json<unknown>()
-      return parseResponse(schema, value, endpoint)
+      return this.sdk.config.requestIsCheckResponse
+        ? parseResponse(schema, value, endpoint)
+        : (value as T)
     } catch (error) {
       if (isAbortError(error) || error instanceof JmApiError) throw error
       throw new JmApiError('NETWORK_ERROR', `请求 ${endpoint} 失败`, endpoint, { cause: error })

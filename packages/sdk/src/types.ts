@@ -42,6 +42,7 @@ export interface JMComicOptions {
   timeout?: number
   retry?: number
   session?: JmSession
+  checkResponse?: boolean
 }
 
 export interface PageResult<T> {
