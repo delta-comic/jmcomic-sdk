@@ -10,13 +10,13 @@ const translate = useTranslate()
 
 const { runtime } = useJmcomic()
 
-const selected = ref('')
+const selected = ref<number>()
 const saving = ref(false)
 const error = ref('')
 const titles = useAsyncTask(signal => runtime.jm.user.getAllTitles(signal))
 
 async function save() {
-  if (!selected.value) return
+  if (selected.value === undefined) return
   saving.value = true
   error.value = ''
   try {
@@ -30,7 +30,7 @@ async function save() {
 
 onMounted(async () => {
   const result = await titles.run()
-  selected.value = result?.find(title => title.done)?.id ?? ''
+  selected.value = result?.find(title => title.done)?.id
 })
 </script>
 

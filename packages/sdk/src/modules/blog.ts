@@ -3,40 +3,27 @@ import { z } from 'zod'
 import type {
   BlogComment,
   CommonBlog,
-  FullBlog,
   JMComic,
   MutationResult,
   Numeric,
   PageResult,
   PaginationQuery,
-  RecommendComic,
   SortType,
 } from '..'
 import { jsonToFormData } from '../helpers'
-import { sCommonBlog, sFullBlog } from '../model/blog'
+import { sBlogComment, sCommonBlog, sFullBlog } from '../model/blog'
 import { sRecommendComic } from '../model/comic'
-import { sComment } from '../model/comment'
 import { sMutationResult, sNumeric } from '../model/utils'
 
-const sBlogComment: z.ZodType<BlogComment> = z.lazy(() =>
-  z.intersection(sComment, z.object({ BID: sNumeric, replys: z.array(sBlogComment).optional() })),
-)
-const sBlogPage = z.object({ list: z.array(sCommonBlog), count: sNumeric.transform(Number) })
-const sBlogCommentPage = z.object({
-  list: z.array(sBlogComment),
-  total: sNumeric.transform(Number),
-})
+const sBlogPage = z.object({ list: z.array(sCommonBlog), count: sNumeric })
+const sBlogCommentPage = z.object({ list: z.array(sBlogComment), total: sNumeric })
 const sBlogDetail = z.object({
   info: sFullBlog,
   related_comics: z.array(sRecommendComic).optional(),
   related_blogs: z.array(sCommonBlog).optional(),
 })
 
-export interface BlogDetail {
-  info: FullBlog
-  related_comics?: RecommendComic[]
-  related_blogs?: CommonBlog[]
-}
+export type BlogDetail = z.output<typeof sBlogDetail>
 
 export class Blog {
   public constructor(protected readonly sdk: JMComic) {}

@@ -1,55 +1,40 @@
-import type { CommonBook } from './book'
-import type { CommonComic } from './comic'
-import type { LessNovel } from './novel'
-import type { Numeric } from './utils'
+import { z } from 'zod'
 
-export * from './generated/promote'
+import { sCommonBook } from './book'
+import { sCommonComic } from './comic'
+import { sLessNovel } from './novel'
+import { sNumeric } from './utils'
 
-/** @zod */
-export interface PromoteItem {
-  /**
-   * @description 推荐列表的唯一id，本质数字，不保证连续
-   * @example ['26', '29', '30', 999, 1000] // 可见存在突变
-   */
-  id: Numeric
-  title: string
-  slug: string
-  type: string
-  filter_val: Numeric | ''
-  content: (CommonComic | CommonBook | LessNovel)[]
-}
+export const sPromoteItem = z.object({
+  id: sNumeric,
+  title: z.string(),
+  slug: z.string(),
+  type: z.string(),
+  filter_val: z.union([sNumeric, z.literal('').transform(() => null)]),
+  content: z.array(z.union([sCommonComic, sCommonBook, sLessNovel])),
+})
 
-/** @zod */
-export interface WeekBest {
-  categories: {
-    /** @pattern ^\d+$ */
-    id: string
-    title: string
-    time: string
-  }[]
-  type: { id: string; title: string }[]
-}
+export const sWeekBest = z.object({
+  categories: z.array(z.object({ id: sNumeric, title: z.string(), time: z.string() })),
+  type: z.array(z.object({ id: z.string(), title: z.string() })),
+})
 
-/** @zod */
-export interface CategoryResult {
-  /** @schema union([z.stringFormat('Numeric', /^\d+$/), z.number()]).transform(String) */
-  id: string
-  name: string
-  slug: string
-  /** @schema union([z.stringFormat('Numeric', /^\d+$/), z.number()]).transform(String) */
-  total_albums: string
-  /** @schema string().optional().default('') */
-  type: string
-  /** @schema array(z.object({ CID: z.union([z.stringFormat('Numeric', /^\d+$/), z.number()]), name: z.string(), slug: z.string() })).transform(items => items.map(item => ({ id: String(item.CID), name: item.name, slug: item.slug }))).optional() */
-  sub_categories?: { id: string; name: string; slug: string }[]
-}
+export const sCategoryResult = z.object({
+  id: sNumeric,
+  name: z.string(),
+  slug: z.string(),
+  total_albums: sNumeric,
+  type: z.string().optional().default(''),
+  sub_categories: z
+    .array(z.object({ CID: sNumeric, name: z.string(), slug: z.string() }))
+    .transform(items => items.map(item => ({ id: item.CID, name: item.name, slug: item.slug })))
+    .optional(),
+})
 
-/** @zod */
-export interface CategoriesResult {
-  categories: CategoryResult[]
-  blocks: { title: string; content: string[] }[]
-}
-
+export const sCategoriesResult = z.object({
+  categories: z.array(sCategoryResult),
+  blocks: z.array(z.object({ title: z.string(), content: z.array(z.string()) })),
+})
 export enum SortType {
   Relate = '',
   Like = 'tf',
@@ -60,3 +45,10 @@ export enum SortType {
   WeekViewBest = 'mv_w',
   TodayViewBest = 'mv_t',
 }
+export type PromoteItem = z.output<typeof sPromoteItem>
+
+export type WeekBest = z.output<typeof sWeekBest>
+
+export type CategoryResult = z.output<typeof sCategoryResult>
+
+export type CategoriesResult = z.output<typeof sCategoriesResult>

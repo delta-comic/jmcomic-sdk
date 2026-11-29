@@ -7,17 +7,13 @@ import { createAbortError } from '../helpers'
 import { JmApiError } from '../types'
 import { parseResponse } from '../validation'
 
-export interface Forks {
-  Setting: string[]
-  Server: string[]
-  jm3_Server: [url: string, name: string][]
-}
-
-const forksSchema: z.ZodType<Forks> = z.object({
+const forksSchema = z.object({
   Setting: z.array(z.string()),
   Server: z.array(z.string()),
   jm3_Server: z.array(z.tuple([z.string(), z.string()])),
 })
+export type Forks = z.output<typeof forksSchema>
+
 export class Fork {
   public constructor(protected readonly sdk: JMComic) {}
 

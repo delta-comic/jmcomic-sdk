@@ -1,83 +1,79 @@
-import type { Comment } from './comment'
-import type { Numeric } from './utils'
+import { z } from 'zod'
 
-export * from './generated/comic'
+import { sComment } from './comment'
+import { sFlag, sNumeric } from './utils'
 
-/** @zod */
-export interface Category {
-  id: string | null
-  title: string | null
-}
+export const sCategory = z.object({ id: sNumeric.nullable(), title: z.string().nullable() })
 
-/** @zod */
-export interface Series {
-  id: Numeric
-  name: string
-  sort: string
-}
+export const sSeries = z.object({ id: sNumeric, name: z.string(), sort: sNumeric })
 
-/** @zod */
-export interface BaseComic {
-  /**
-   * @description 漫画的唯一id
-   * @alias `AID`
-   */
-  id: Numeric
-  name: string
-  is_favorite: boolean
-  liked: boolean
-}
+export const sBaseComic = z.object({
+  id: sNumeric,
+  name: z.string(),
+  is_favorite: sFlag,
+  liked: sFlag,
+})
 
-/** @zod */
-export interface LessComic extends BaseComic {
-  addtime: string
-  images: string[]
-  series: Series[]
-  series_id: Numeric
-  tags: string
-}
+export const sLessComic = z.object({
+  ...sBaseComic.shape,
+  addtime: sNumeric,
+  images: z.array(z.string()),
+  series: z.array(sSeries),
+  series_id: sNumeric,
+  tags: z.string(),
+})
 
-/** @zod */
-export interface CommonComic extends BaseComic {
-  author: string
-  description?: string | null
-  image: string
-  category: Category
-  category_sub: Category
-  update_at?: Numeric
-}
+export const sCommonComic = z.object({
+  ...sBaseComic.shape,
+  author: z.string(),
+  description: z.string().optional().nullable(),
+  image: z.string(),
+  category: sCategory,
+  category_sub: sCategory,
+  update_at: sNumeric.optional(),
+})
 
-/** @zod */
-export interface RecommendComic {
-  id: Numeric
-  author: string
-  name: string
-  image: string
-}
+export const sRecommendComic = z.object({
+  id: sNumeric,
+  author: z.string(),
+  name: z.string(),
+  image: z.string(),
+})
 
-/** @zod */
-export interface FullComic extends BaseComic {
-  images: string[]
-  addtime: Numeric
-  description: string
-  total_views: Numeric
-  series: Series[]
-  series_id: Numeric
-  comment_total: Numeric
-  author: string[]
-  tags: string[]
-  works: string[]
-  actors: string[]
-  related_list: RecommendComic[]
-  liked: boolean
-  is_aids: boolean
-  price: Numeric | ''
-  purchased: Numeric | ''
-  likes: Numeric
-}
+export const sFullComic = z.object({
+  ...sBaseComic.shape,
+  images: z.array(z.string()),
+  addtime: sNumeric,
+  description: z.string(),
+  total_views: sNumeric,
+  series: z.array(sSeries),
+  series_id: sNumeric,
+  comment_total: sNumeric,
+  author: z.array(z.string()),
+  tags: z.array(z.string()),
+  works: z.array(z.string()),
+  actors: z.array(z.string()),
+  related_list: z.array(sRecommendComic),
+  is_aids: sFlag,
+  price: z.union([sNumeric, z.literal('').transform(() => null)]),
+  purchased: z.union([sFlag, z.literal('').transform(() => null)]),
+  likes: sNumeric,
+})
 
-/** @zod */
-export interface ComicComment extends Comment {
-  AID?: Numeric
-  replys?: ComicComment[]
-}
+export const sComicComment = sComment
+
+export type Category = z.output<typeof sCategory>
+
+export type Series = z.output<typeof sSeries>
+
+export type BaseComic = z.output<typeof sBaseComic>
+
+export type LessComic = z.output<typeof sLessComic>
+
+export type CommonComic = z.output<typeof sCommonComic>
+
+export type RecommendComic = z.output<typeof sRecommendComic>
+
+export type FullComic = z.output<typeof sFullComic>
+
+export type ComicComment = z.output<typeof sComicComment>

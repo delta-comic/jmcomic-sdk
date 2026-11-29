@@ -15,18 +15,18 @@ import type {
 import { jsonToFormData } from '../helpers'
 import { sCommonComic } from '../model/comic'
 import { sBadgeItem, sTitleItem, sUserEdit } from '../model/user'
-import { sMutationResult, sNumeric } from '../model/utils'
+import { sFlag, sMutationResult, sNumeric } from '../model/utils'
 import { JmApiError } from '../types'
 
 const sDailyInfo = z.object({ daily_id: sNumeric })
 const sTaskList = <T extends z.ZodType>(item: T) => z.object({ list: z.array(item) })
 const sSavedComic = sCommonComic.extend({
-  is_favorite: z.boolean().optional().default(true),
-  liked: z.boolean().optional().default(false),
+  is_favorite: sFlag.optional().default(true),
+  liked: sFlag.optional().default(false),
 })
 const sComicPage = z.object({
   list: z.array(sSavedComic),
-  total: sNumeric.transform(Number),
+  total: sNumeric,
   count: sNumeric.optional(),
   folder_list: z.array(z.unknown()).optional(),
 })
@@ -125,7 +125,7 @@ export class User {
     return result.list
   }
 
-  public setTitles(data: { id: string }, signal?: AbortSignal): Promise<MutationResult> {
+  public setTitles(data: { id: Numeric }, signal?: AbortSignal): Promise<MutationResult> {
     const uid = this.requireUser().uid
     return this.sdk.requester.request('post', this.sdk.config.apiPath.user.task, sMutationResult, {
       body: jsonToFormData({ type: 'title', uid, task_id: data.id }),

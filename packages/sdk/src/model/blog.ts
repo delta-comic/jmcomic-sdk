@@ -1,65 +1,46 @@
-import type { Comment } from './comment'
-import type { ExpInfo, Gender } from './user'
-import type { Numeric } from './utils'
+import { z } from 'zod'
 
-export * from './generated/blog'
+import { sCommentFields } from './comment'
+import { sExpInfo, sGender } from './user'
+import { sFlag, sNumeric } from './utils'
 
-/** @zod */
-export interface CommonBlog {
-  /**
-   * @description 这个字段是blog的唯一id，本质数字
-   * @example '1145'
-   * @alias `BID`
-   */
-  id: Numeric
-  uid: Numeric
-  username: string
-  user_photo?: string | null
-  gender?: Gender
-  game_url?: string | null
-  gid?: Numeric | null
-  title: string
-  /**
-   * @description 标签，但是，虽然是数组，但是标签被塞在一个字符串，由逗号分隔，但也有特例
-   * @example
-   * [ '本本推荐,巨乳,制服' ]
-   * [ '本本推荐', '巨乳', '制服' ]
-   * [ '' ]
-   */
-  tags: string[]
-  /**
-   * @description 分类
-   */
-  category: {
-    /**
-     * @description 中文的分类名称
-     * @example 绅夜食堂
-     */
-    name: string | null
-    /**
-     * @description 分类id
-     * @example dinner
-     */
-    slug: string | null
-  }
-  content: string
-  photo: string
-  total_views: Numeric
-  total_comments: Numeric
-  total_likes: Numeric
-  /** @example "2025-04-24" */
-  date?: string
-}
+export const sCommonBlog = z.object({
+  id: sNumeric,
+  uid: sNumeric,
+  username: z.string(),
+  user_photo: z.string().optional().nullable(),
+  gender: sGender.optional(),
+  game_url: z.string().optional().nullable(),
+  gid: sNumeric.optional().nullable(),
+  title: z.string(),
+  tags: z.array(z.string()).transform(tags =>
+    tags
+      .flatMap(tag => tag.split(','))
+      .map(tag => tag.trim())
+      .filter(Boolean),
+  ),
+  category: z.object({ name: z.string().nullable(), slug: z.string().nullable() }),
+  content: z.string(),
+  photo: z.string(),
+  total_views: sNumeric,
+  total_comments: sNumeric,
+  total_likes: sNumeric,
+  date: z.string().optional(),
+})
 
-/** @zod */
-export interface FullBlog extends CommonBlog {
-  nickname: string
-  expInfo: ExpInfo
-  is_liked: boolean
-}
+export const sFullBlog = z.object({
+  ...sCommonBlog.shape,
+  nickname: z.string(),
+  expInfo: sExpInfo,
+  is_liked: sFlag,
+})
 
-/** @zod */
-export interface BlogComment extends Comment {
-  BID: Numeric
-  replys?: BlogComment[]
-}
+const sBlogCommentFields = z.object({ ...sCommentFields.shape, BID: sNumeric })
+export type BlogComment = z.output<typeof sBlogCommentFields> & { replys?: BlogComment[] }
+export const sBlogComment: z.ZodType<BlogComment> = z.lazy(() =>
+  z.object({ ...sBlogCommentFields.shape, replys: z.array(sBlogComment).optional() }),
+)
+
+export type CommonBlog = z.output<typeof sCommonBlog>
+
+export type FullBlog = z.output<typeof sFullBlog>

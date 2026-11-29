@@ -258,7 +258,7 @@ export const createPages = (
         this.loadPages(signal),
       ])
       return fromRelatedBook({
-        id: this.id,
+        id: pages.id,
         platform_name: '',
         work_date: detail.work_date,
         work_image: pages.images[0]?.image ?? `/media/library/album/${this.id}/thumb/album.jpg`,

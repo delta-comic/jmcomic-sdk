@@ -9,17 +9,12 @@ export default defineConfig({
   },
   run: {
     tasks: {
-      'schema:generate': {
-        command: ['ts-to-zod --all', 'vp fmt src/model/generated --write'],
-        cache: true,
-      },
-      'build': { command: 'vp pack', dependsOn: ['schema:generate'], cache: true },
-      'typecheck': {
+      build: { command: 'vp pack', cache: true },
+      typecheck: {
         command: [
           'tsrs --fast --runExternalCode -p tsconfig.app.json --noEmit',
           'tsrs --fast --runExternalCode -p tsconfig.node.json --noEmit',
         ],
-        dependsOn: ['schema:generate'],
         cache: true,
       },
     },

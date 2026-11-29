@@ -1,173 +1,109 @@
-import type { Numeric } from './utils'
+import { z } from 'zod'
 
-export * from './generated/user'
+import { sFlag, sNumeric } from './utils'
 
-/**
- * @zod
- * @schema union([z.enum(['Male', 'Female']), z.null(), z.literal('null').transform(() => null), z.literal('').transform(() => null)])
- */
-export type Gender = 'Male' | 'Female' | null
+export const sGender = z.union([
+  z.enum(['Male', 'Female']),
+  z.null(),
+  z.literal('null').transform(() => null),
+  z.literal('').transform(() => null),
+])
 
-/** @zod */
-export interface Badge {
-  /**
-   * @description 勋章图片路径，图是正方形
-   * @example '/static/resources/images/%E5%8B%B3%E7%AB%A0/2021.8%E5%8B%B3%E7%AB%A0/maidragon_7.png'
-   */
-  content: string
-  /**
-   * @description 该勋章唯一id，本质数字
-   * @example '175'
-   */
-  id: Numeric
-  /**
-   * @description 由于勋章是人物头像，因此这个就是人物名称
-   * @example '尔科亚'
-   */
-  name: string
+export const sBadge = z.object({ content: z.string(), id: sNumeric, name: z.string() })
+
+export const sExpInfo = z.object({
+  level_name: z.string(),
+  level: sNumeric,
+  exp: sNumeric,
+  nextLevelExp: sNumeric,
+  expPercent: sNumeric,
+  uid: sNumeric,
+  badges: z.array(sBadge),
+})
+
+export const sUserMe = z.object({
+  ...sExpInfo.shape,
+  ad_free: sFlag,
+  ad_free_before: z.string(),
+  album_favorites: sNumeric,
+  album_favorites_max: sNumeric,
+  charge: sNumeric,
+  coin: sNumeric,
+  email: z.string().optional(),
+  emailverified: sFlag,
+  fname: z.string(),
+  gender: sGender.nullable(),
+  invitation_qrcode: z.string(),
+  invitation_url: z.string(),
+  invited_cnt: sNumeric,
+  jar: z.string(),
+  jwttoken: z.string().optional(),
+  message: z.string(),
+  photo: z.string(),
+  s: z.string(),
+  username: z.string(),
+})
+
+export const sUserEdit = z.object({
+  aboutMe: z.string(),
+  birthPlace: z.string(),
+  birthday: z.string(),
+  city: z.string(),
+  collections: z.string(),
+  company: z.string(),
+  country: z.string(),
+  erogenic: z.string(),
+  email: z.string().optional(),
+  favorite: z.string(),
+  firstName: z.string(),
+  gender: sGender,
+  hate: z.string(),
+  ideal: z.string(),
+  infoHere: z.string(),
+  lastName: z.string(),
+  nickName: z.string(),
+  occupation: z.string(),
+  password: z.string(),
+  password_confirm: z.string(),
+  relations: z.string(),
+  school: z.string(),
+  sexuality: z.string(),
+  status: z.string(),
+  website: z.string(),
+})
+
+const taskFields = {
+  ...sBadge.shape,
+  coin: sNumeric,
+  rule: z.string(),
+  begin_time: z.string(),
+  end_time: z.string(),
+  created_at: z.string(),
+  done: sFlag,
 }
 
-/** @zod */
-export interface ExpInfo {
-  /**
-   * @description 用户实际使用的称号
-   * @example '地上的月影'
-   */
-  level_name: string
-  /**
-   * @description 用户等级
-   * @example 4
-   */
-  level: Numeric
-  /**
-   * @description 当前经验值，本质数字
-   * @example '1085'
-   */
-  exp: Numeric
-  /**
-   * @description 下一等级总共所需的经验
-   * @example 2100
-   */
-  nextLevelExp: Numeric
-  /**
-   * @description 升级进度
-   * @example 51.66666666666667
-   */
-  expPercent: Numeric
-  /**
-   * @description 用户唯一id，本质数字
-   * @example '11451419'
-   */
-  uid: Numeric
-  /**
-   * @description 用户勋章
-   */
-  badges: Badge[]
-}
+export const sBadgeItem = z.object({
+  ...taskFields,
+  type: z.literal('badge'),
+  updated_at: z.string(),
+})
 
-/** @zod */
-export interface UserMe extends ExpInfo {
-  ad_free: boolean
-  ad_free_before: string
-  album_favorites: Numeric
-  album_favorites_max: Numeric
-  charge: string
-  coin: Numeric
-  email?: string
-  emailverified: string
-  fname: string
-  gender: Gender | null
-  invitation_qrcode: string
-  invitation_url: string
-  invited_cnt: Numeric
-  jar: string
-  jwttoken?: string
-  message: string
-  photo: string
-  s: string
-  username: string
-}
+export const sTitleItem = z.object({
+  ...taskFields,
+  type: z.literal('title'),
+  updated_at: z.string().nullable(),
+})
 
-/** @zod */
-export interface UserEdit {
-  aboutMe: string
-  birthPlace: string
-  birthday: string
-  city: string
-  collections: string
-  company: string
-  country: string
-  erogenic: string
-  email?: string
-  favorite: string
-  firstName: string
-  gender: Gender
-  hate: string
-  ideal: string
-  infoHere: string
-  lastName: string
-  nickName: string
-  occupation: string
-  password: string
-  password_confirm: string
-  relations: string
-  school: string
-  sexuality: string
-  status: string
-  website: string
-}
+export type Gender = z.output<typeof sGender>
 
-/** @zod */
-export interface BadgeItem extends Badge {
-  type: 'badge'
-  /**
-   * @description 消耗的coin数量，本质数字
-   * @example '120'
-   */
-  coin: Numeric
-  /**
-   * @description 可用判定条件，本质json
-   * @example '{"type":"buy","operator":"<","value":1,"unique":1}'
-   */
-  rule: string
-  /**
-   * @description 起售日期
-   * @example "2021-05-06 00:00:00"
-   */
-  begin_time: string
-  /**
-   * @description 创建日期，通常与begin_time极为接近(相差<=1天)
-   * @example "2021-05-06 13:48:16"
-   */
-  created_at: string
-  /**
-   * @description 更新日期，如果没有更新，则与created_at相同
-   * @example "2021-05-06 13:48:16"
-   */
-  updated_at: string
-  /**
-   * @description 购买截止日期，疑似永不下架
-   * @example 2080-05-06 23:59:59
-   */
-  end_time: string
-  /**
-   * @description 是否已经购买
-   */
-  done: boolean
-}
+export type Badge = z.output<typeof sBadge>
 
-/** @zod */
-export interface TitleItem {
-  /** @pattern ^\d+$ */
-  id: string
-  name: string
-  type: 'title'
-  content: string
-  coin: '0'
-  rule: string
-  begin_time: string
-  end_time: string
-  created_at: string
-  updated_at: string | null
-  done: boolean
-}
+export type ExpInfo = z.output<typeof sExpInfo>
+
+export type UserMe = z.output<typeof sUserMe>
+
+export type UserEdit = z.output<typeof sUserEdit>
+
+export type BadgeItem = z.output<typeof sBadgeItem>
+
+export type TitleItem = z.output<typeof sTitleItem>

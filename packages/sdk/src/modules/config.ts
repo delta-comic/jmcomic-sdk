@@ -50,7 +50,6 @@ export class Config {
   public forkTestPath = '/promote_list'
   public apiPath = apiPath
   // request
-  public requestIsCheckResponse = false
   public requestTimeout: number
   public requestRetry: number
   public requestUsingFork: string
@@ -59,6 +58,5 @@ export class Config {
     this.requestTimeout = options.timeout ?? 10_000
     this.requestRetry = options.retry ?? 2
     this.requestUsingFork = options.baseUrl ?? ''
-    this.requestIsCheckResponse = options.checkResponse ?? false
   }
 }

@@ -195,10 +195,7 @@ vp run -t jmcomic-sdk#build
 vp test run --project sdk
 ```
 
-`src/model/*.ts` 中带 `@zod` 的 TypeScript 接口是模型的唯一结构来源。修改这些接口或其
-JSDoc 后运行 `vp run -t jmcomic-sdk#schema:generate`，并提交同步生成的
-`src/model/generated/*.ts`；生成文件不要手工编辑。`@description`、约束标签和少量
-`@schema` 注解会同步进入 Zod schema，构建前也会自动重新生成并验证类型兼容性。
+`src/model/*.ts` 通过组合 Zod 字段定义响应模型。SDK 在解密后解析业务响应，公开类型由解析结果推导。
 
 ## License
 

@@ -33,8 +33,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@types/node": "catalog:",
-    "ts-to-zod": "catalog:"
+    "@types/node": "catalog:"
   },
   "optionalDependencies": {
     "sharp": "catalog:"

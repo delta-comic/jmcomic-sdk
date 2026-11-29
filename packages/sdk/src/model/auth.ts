@@ -1,16 +1,14 @@
-import type { UserMe } from './user'
+import { z } from 'zod'
 
-export * from './generated/auth'
+import { sUserMe } from './user'
 
-/** @zod */
-export interface LoginData {
-  username: string
-  password: string
-}
+export const sLoginData = z.object({ username: z.string(), password: z.string() })
 
-/** @zod */
-export interface LoginUser {
-  data?: LoginData
-  username: string
-  user: UserMe
-}
+export const sLoginUser = z.object({
+  data: sLoginData.optional(),
+  username: z.string(),
+  user: sUserMe,
+})
+export type LoginData = z.output<typeof sLoginData>
+
+export type LoginUser = z.output<typeof sLoginUser>

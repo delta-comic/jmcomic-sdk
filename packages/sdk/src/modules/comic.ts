@@ -13,18 +13,11 @@ import type {
   SortType,
 } from '..'
 import { jsonToFormData } from '../helpers'
-import { sCommonComic, sFullComic, sLessComic } from '../model/comic'
-import { sComment } from '../model/comment'
+import { sComicComment, sCommonComic, sFullComic, sLessComic } from '../model/comic'
 import { sMutationResult, sNumeric } from '../model/utils'
 
-const sComicComment: z.ZodType<ComicComment> = z.lazy(() =>
-  z.intersection(
-    sComment,
-    z.object({ AID: sNumeric.optional(), replys: z.array(sComicComment).optional() }),
-  ),
-)
-const sComicPage = z.object({ total: sNumeric.transform(Number), content: z.array(sCommonComic) })
-const sCommentPage = z.object({ total: sNumeric.transform(Number), list: z.array(sComicComment) })
+const sComicPage = z.object({ total: sNumeric, content: z.array(sCommonComic) })
+const sCommentPage = z.object({ total: sNumeric, list: z.array(sComicComment) })
 
 export class Comic {
   public constructor(protected readonly sdk: JMComic) {}

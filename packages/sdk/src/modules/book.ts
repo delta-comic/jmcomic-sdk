@@ -18,11 +18,9 @@ export interface BookSourceQuery {
   source?: string
 }
 
-const sBookPage = z.object({
-  data: z.object({ content: z.array(sLessBook), total: sNumeric.transform(Number) }),
-})
+const sBookPage = z.object({ data: z.object({ content: z.array(sLessBook), total: sNumeric }) })
 const sBookRelatesResponse = z.object({ data: sBookRelates })
-const sBookAuthorResponse = z.object({ status: z.string().optional(), data: sBookAuthor })
+const sBookAuthorResponse = z.object({ data: sBookAuthor.omit({ author_id: true }) })
 
 export class Book {
   public constructor(protected readonly sdk: JMComic) {}
@@ -49,7 +47,7 @@ export class Book {
   }
 
   public async getAuthorDetail(
-    data: { id: string } & BookSourceQuery,
+    data: { id: Numeric } & BookSourceQuery,
     signal?: AbortSignal,
   ): Promise<BookAuthor> {
     const result = await this.sdk.requester.request(
@@ -58,7 +56,7 @@ export class Book {
       sBookAuthorResponse,
       { searchParams: { id: data.id, lang: data.lang, source: data.source }, signal },
     )
-    return { ...result.data, author_id: data.id }
+    return { ...result.data, author_id: sNumeric.parse(data.id) }
   }
 
   public async getBookDetail(data: { id: Numeric }, signal?: AbortSignal): Promise<BookRelates> {

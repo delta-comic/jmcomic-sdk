@@ -14,7 +14,7 @@ import { jsonToFormData } from '../helpers'
 import { sCommonNovel, sFullNovel, sNovelContent } from '../model/novel'
 import { sMutationResult, sNumeric } from '../model/utils'
 
-const sNovelPage = z.object({ total: sNumeric.transform(Number), list: z.array(sCommonNovel) })
+const sNovelPage = z.object({ total: sNumeric, list: z.array(sCommonNovel) })
 
 export class Novel {
   public constructor(protected readonly sdk: JMComic) {}
@@ -39,7 +39,7 @@ export class Novel {
     })
   }
 
-  public getInfo(data: { id: string }, signal?: AbortSignal): Promise<FullNovel> {
+  public getInfo(data: { id: Numeric }, signal?: AbortSignal): Promise<FullNovel> {
     return this.sdk.requester.request('get', this.sdk.config.apiPath.novel.detail, sFullNovel, {
       signal,
       searchParams: { nid: data.id },
@@ -58,7 +58,7 @@ export class Novel {
     )
   }
 
-  public like(data: { id: string }, signal?: AbortSignal): Promise<MutationResult> {
+  public like(data: { id: Numeric }, signal?: AbortSignal): Promise<MutationResult> {
     return this.sdk.requester.request('post', this.sdk.config.apiPath.forum.like, sMutationResult, {
       signal,
       body: jsonToFormData({ nid: data.id, like_type: 'novel' }),

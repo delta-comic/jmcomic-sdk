@@ -36,7 +36,6 @@ export interface JMComicOptions {
   timeout?: number
   retry?: number
   session?: JmSession
-  checkResponse?: boolean
   imageDecoder?: ImageDecoder
 }
 

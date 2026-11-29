@@ -20,10 +20,10 @@ import { sNumeric } from '../model/utils'
 const sPromoteComic: z.ZodType<CommonComic> = sCommonComic
   .extend({ image: z.string().optional() })
   .transform(comic => ({ ...comic, image: comic.image ?? `/media/albums/${comic.id}_3x4.jpg` }))
-const sPromotePage = z.object({ list: z.array(sPromoteComic), total: sNumeric.transform(Number) })
+const sPromotePage = z.object({ list: z.array(sPromoteComic), total: sNumeric })
 const sWeekPage = z.object({
-  list: z.array(z.union([sCommonComic, sCommonBook, sCommonNovel])),
-  total: sNumeric.transform(Number),
+  list: z.array(z.union([sCommonComic, sCommonNovel, sCommonBook])),
+  total: sNumeric,
 })
 
 export class Promote {
