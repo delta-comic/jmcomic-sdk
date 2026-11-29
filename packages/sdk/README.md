@@ -154,6 +154,18 @@ import { NodeImageDecoder } from 'jmcomic-sdk/node'
 const jm = new JMComic({ imageDecoder: new NodeImageDecoder() })
 ```
 
+两个入口都提供流式批量方法 `decodeBatch(images, concurrency?)`。输入可以是数组或异步迭代器。每项包含完整图片的 `blob` 和该页的 `segmentCount`。默认按设备并行度启用最多 4 个 worker，按输入顺序输出编码后的字节与 MIME 类型。
+
+```ts
+const decoder = new BrowserImageDecoder()
+for await (const { bytes, mimeType } of decoder.decodeBatch(images)) {
+  const restored = new Blob([bytes], { type: mimeType })
+  await saveImage(restored)
+}
+```
+
+消费速度决定后续图片的读取进度。批次结束或提前退出迭代时，SDK 释放该批次的 worker。
+
 ## 错误处理
 
 网络失败、响应结构变化、缺少会话或分流不可用都会归一为 `JmApiError`：

@@ -27,6 +27,16 @@ export interface JmSession {
   user?: UserMe
 }
 
+export interface ImageDecodeInput {
+  blob: Blob
+  segmentCount: number
+}
+
+export interface DecodedImage {
+  bytes: Uint8Array<ArrayBuffer>
+  mimeType: string
+}
+
 export interface ImageDecoder {
   decode(blob: Blob, segmentCount: number): Promise<string>
 }

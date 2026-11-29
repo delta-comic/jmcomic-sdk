@@ -8,6 +8,8 @@ allowBuilds:
   esbuild: true
 
 catalog:
+  p-map: ^7.1.1
+  web-worker: ^1.5.0
   wasm-pack: 0.15.1
   commander: ^15.1.0
   '@delta-comic/release-cli': ^3.0.0-next.34

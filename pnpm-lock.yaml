@@ -227,6 +227,9 @@ catalogs:
     naive-ui:
       specifier: ^2.45.3
       version: 2.45.3
+    p-map:
+      specifier: ^7.1.1
+      version: 7.1.1
     semantic-release:
       specifier: ^25.0.9
       version: 25.0.9
@@ -260,6 +263,9 @@ catalogs:
     wasm-pack:
       specifier: 0.15.1
       version: 0.15.1
+    web-worker:
+      specifier: ^1.5.0
+      version: 1.5.0
     zod:
       specifier: ^4.6.7
       version: 4.6.7
@@ -386,6 +392,12 @@ importers:
       ky:
         specifier: 'catalog:'
         version: 2.2.0
+      p-map:
+        specifier: 'catalog:'
+        version: 7.1.1
+      web-worker:
+        specifier: 'catalog:'
+        version: 1.5.0
       zod:
         specifier: 'catalog:'
         version: 4.6.7
