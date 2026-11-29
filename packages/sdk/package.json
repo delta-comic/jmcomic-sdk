@@ -33,9 +33,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@types/node": "catalog:"
-  },
-  "optionalDependencies": {
-    "sharp": "catalog:"
+    "@types/node": "catalog:",
+    "wasm-pack": "catalog:"
   }
 }

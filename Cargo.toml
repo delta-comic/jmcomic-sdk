@@ -1,0 +1,19 @@
+[workspace]
+members = ["packages/image-decoder"]
+resolver = "3"
+
+[workspace.dependencies]
+base64 = "0.22"
+image = { version = "0.25.10", default-features = false, features = [
+  "jpeg",
+  "png",
+  "webp",
+  "gif",
+  "bmp",
+  "tiff",
+] }
+wasm-bindgen = "0.2.130"
+
+[profile.release]
+lto = true
+opt-level = "s"

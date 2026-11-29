@@ -129,7 +129,7 @@ console.log(login.user.username)
 
 ## 图片解码
 
-浏览器环境使用独立入口，避免把 Node.js 的 Sharp 打进前端包：
+浏览器入口使用 SDK 内联的 Rust WebAssembly 解码器：
 
 ```ts
 import { BrowserImageDecoder } from 'jmcomic-sdk/browser'
@@ -145,7 +145,7 @@ const { url: dataUrl } = await jm.image.decryptImage(
 )
 ```
 
-Node.js 环境使用 `jmcomic-sdk/node`；`sharp` 是可选依赖，需要在禁用可选依赖安装时自行添加：
+Node.js 环境使用 `jmcomic-sdk/node`，底层使用同一个解码器：
 
 ```ts
 import { JMComic } from 'jmcomic-sdk'
@@ -178,20 +178,19 @@ try {
 
 - 包为纯 ESM，并包含 TypeScript 声明和 source map。
 - 根入口依赖现代 `fetch`、`FormData`、`Blob` 与 `AbortController` Web API。
-- `jmcomic-sdk/browser` 使用 `createImageBitmap`、`OffscreenCanvas` 和 `FileReader`。
-- `jmcomic-sdk/node` 按需加载 `sharp`。
+- 浏览器和 Node.js 解码入口在首次调用时初始化 WebAssembly，返回图片 data URL。
 
 生产服务使用固定的时间戳、摘要和版本请求头验证协议。它属于服务兼容性契约，不能按普通
 REST 客户端习惯随意删改。
 
 ## 开发
 
-仓库统一使用 Vite+：
+构建 SDK 需要 rustup 和 Vite+。构建任务使用仓库指定的 Rust 工具链编译图片解码器：
 
 ```sh
 vp install
-vp run -t jmcomic-sdk#typecheck
-vp run -t jmcomic-sdk#build
+vp run @delta-comic/jmcomic-sdk#typecheck
+vp run @delta-comic/jmcomic-sdk#build
 vp test run --project sdk
 ```
 
