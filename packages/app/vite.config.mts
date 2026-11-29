@@ -5,7 +5,6 @@ import browserslist from 'browserslist'
 import { browserslistToTargets } from 'lightningcss'
 import { lazyPlugins } from 'vite-plus'
 
-import packageJson from './package.json' with { type: 'json' }
 import { pluginName } from './src/constants.ts'
 
 export default defineConfig({
@@ -33,9 +32,8 @@ export default defineConfig({
       deltaComic({
         id: pluginName,
         name: '禁漫天堂',
-        author: packageJson.author.name,
-        description: packageJson.description,
-        version: packageJson.version,
+        supportCoreVersion: `3.0.0-next.24`,
+        exports: { './text': './src/text.ts' },
       }),
     ]
   }),

@@ -52,7 +52,7 @@ export class JmcomicRuntimeService extends Service {
   }
 }
 
-declare module 'cordis' {
+declare module '@delta-comic/client' {
   interface Context {
     jmcomic: JmcomicRuntimeService
     jmcomicRemote: boolean
