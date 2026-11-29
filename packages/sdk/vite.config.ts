@@ -21,7 +21,7 @@ export default defineConfig({
     ],
     deps: { alwaysBundle: ['p-map'] },
     platform: 'neutral',
-    entry: ['./src/index.ts', './src/browser.ts', './src/node.ts'],
+    entry: ['./src/index.ts'],
     dts: { tsconfig: './tsconfig.app.json' },
     sourcemap: true,
   },

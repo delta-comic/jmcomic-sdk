@@ -1,1 +1,0 @@
-export { WasmImageDecoder as BrowserImageDecoder } from './wasm'

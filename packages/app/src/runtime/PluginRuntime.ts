@@ -9,7 +9,6 @@ import {
   type PromoteItem,
   type WeekBest,
 } from '@delta-comic/jmcomic-sdk'
-import { BrowserImageDecoder } from '@delta-comic/jmcomic-sdk/browser'
 
 import { pluginName } from '@/constants'
 
@@ -28,7 +27,7 @@ const parseSession = (value: unknown): JmSession | undefined => {
 }
 
 export class PluginRuntime {
-  public readonly jm = new JMComic({ imageDecoder: new BrowserImageDecoder() })
+  public readonly jm = new JMComic()
   public categories?: CategoriesResult
   public promotes: PromoteItem[] = []
   public weekBest?: WeekBest

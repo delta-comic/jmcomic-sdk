@@ -37,16 +37,11 @@ export interface DecodedImage {
   mimeType: string
 }
 
-export interface ImageDecoder {
-  decode(blob: Blob, segmentCount: number): Promise<string>
-}
-
 export interface JMComicOptions {
   baseUrl?: string
   timeout?: number
   retry?: number
   session?: JmSession
-  imageDecoder?: ImageDecoder
 }
 
 export interface PageResult<T> {

@@ -46,7 +46,7 @@ export class JMComic {
     this.auth = new Auth(this, options.session)
     this.user = new User(this)
     this.comic = new Comic(this)
-    this.image = new ImageDecryptor(this, options.imageDecoder)
+    this.image = new ImageDecryptor(this)
     this.blog = new Blog(this)
     this.book = new Book(this)
     this.novel = new Novel(this)

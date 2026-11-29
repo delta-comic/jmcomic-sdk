@@ -1,8 +1,7 @@
 import { MD5 } from 'crypto-es'
 
 import type { Numeric } from './model/utils'
-import type { ImageDecoder, ImageSegment } from './types'
-import { JmApiError } from './types'
+import type { DecodedImage, ImageDecodeInput, ImageSegment } from './types'
 
 import type { JMComic } from '.'
 
@@ -47,14 +46,19 @@ export const needsImageDecoding = (path: string, comicId: Numeric): boolean =>
 export class ImageDecryptor {
   private readonly cache = new Map<string, Promise<string>>()
 
-  public constructor(
-    private readonly sdk: JMComic,
-    private decoder?: ImageDecoder,
-  ) {}
+  public constructor(private readonly sdk: JMComic) {}
 
-  public setDecoder(decoder: ImageDecoder): void {
-    this.decoder = decoder
-    this.cache.clear()
+  public async decode(blob: Blob, segmentCount: number): Promise<string> {
+    const { decode } = await import('./wasm')
+    return decode(blob, segmentCount)
+  }
+
+  public async *decodeBatch(
+    images: Iterable<ImageDecodeInput> | AsyncIterable<ImageDecodeInput>,
+    concurrency?: number,
+  ): AsyncGenerator<DecodedImage> {
+    const { decodeBatch } = await import('./wasm')
+    yield* decodeBatch(images, concurrency)
   }
 
   public async decryptImage(
@@ -64,8 +68,6 @@ export class ImageDecryptor {
     signal?: AbortSignal,
   ): Promise<{ url: string }> {
     if (!needsImageDecoding(path, comicId)) return { url: path }
-    if (!this.decoder)
-      throw new JmApiError('UNSUPPORTED_OPERATION', '当前环境没有配置图片解码器', path)
 
     const cacheKey = `${path}:${comicId}:${page}`
     const cached = this.cache.get(cacheKey)
@@ -75,7 +77,7 @@ export class ImageDecryptor {
       .create()
       .get(path, { signal })
       .blob()
-      .then(blob => this.decoder!.decode(blob, getImageSegmentCount(comicId, page)))
+      .then(blob => this.decode(blob, getImageSegmentCount(comicId, page)))
     this.cache.set(cacheKey, decoding)
     try {
       return { url: await decoding }

@@ -1,7 +1,7 @@
 # jmcomic-sdk
 
 面向浏览器与 Node.js 的禁漫天堂移动端 API TypeScript SDK。它提供完整类型、运行时响应校验、
-自动分流、会话复用，以及浏览器和 Node.js 两套图片解码适配器。
+自动分流、会话复用，以及内置的 WASM 图片解码。
 
 > 本项目是非官方 SDK，接口行为可能随上游服务变化。请仅在当地法律和服务条款允许的范围内使用。
 
@@ -53,8 +53,7 @@ console.log(baseUrl, comic)
 ```
 
 从 GitHub Packages 安装时，把示例中的导入路径换为
-`@delta-comic/jmcomic-sdk`、`@delta-comic/jmcomic-sdk/browser` 或
-`@delta-comic/jmcomic-sdk/node` 即可。
+`@delta-comic/jmcomic-sdk` 即可。
 
 ## 初始化选项
 
@@ -129,13 +128,12 @@ console.log(login.user.username)
 
 ## 图片解码
 
-浏览器入口使用 SDK 内联的 Rust WebAssembly 解码器：
+浏览器和 Node.js 均通过 `jm.image` 使用 SDK 内联的 Rust WebAssembly 解码器。
 
 ```ts
-import { BrowserImageDecoder } from 'jmcomic-sdk/browser'
 import { JMComic } from 'jmcomic-sdk'
 
-const jm = new JMComic({ imageDecoder: new BrowserImageDecoder() })
+const jm = new JMComic()
 await jm.fork.autoPickFork()
 
 const { url: dataUrl } = await jm.image.decryptImage(
@@ -145,20 +143,12 @@ const { url: dataUrl } = await jm.image.decryptImage(
 )
 ```
 
-Node.js 环境使用 `jmcomic-sdk/node`，底层使用同一个解码器：
+已有图片 Blob 可通过 `jm.image.decode(blob, segmentCount)` 解码为 data URL。
+
+流式批量方法 `jm.image.decodeBatch(images, concurrency?)`。输入可以是数组或异步迭代器。每项包含完整图片的 `blob` 和该页的 `segmentCount`。默认按设备并行度启用最多 4 个 worker，按输入顺序输出编码后的字节与 MIME 类型。
 
 ```ts
-import { JMComic } from 'jmcomic-sdk'
-import { NodeImageDecoder } from 'jmcomic-sdk/node'
-
-const jm = new JMComic({ imageDecoder: new NodeImageDecoder() })
-```
-
-两个入口都提供流式批量方法 `decodeBatch(images, concurrency?)`。输入可以是数组或异步迭代器。每项包含完整图片的 `blob` 和该页的 `segmentCount`。默认按设备并行度启用最多 4 个 worker，按输入顺序输出编码后的字节与 MIME 类型。
-
-```ts
-const decoder = new BrowserImageDecoder()
-for await (const { bytes, mimeType } of decoder.decodeBatch(images)) {
+for await (const { bytes, mimeType } of jm.image.decodeBatch(images)) {
   const restored = new Blob([bytes], { type: mimeType })
   await saveImage(restored)
 }
@@ -190,7 +180,7 @@ try {
 
 - 包为纯 ESM，并包含 TypeScript 声明和 source map。
 - 根入口依赖现代 `fetch`、`FormData`、`Blob` 与 `AbortController` Web API。
-- 浏览器和 Node.js 解码入口在首次调用时初始化 WebAssembly，返回图片 data URL。
+- 图片解码模块在首次使用时按需加载。
 
 生产服务使用固定的时间戳、摘要和版本请求头验证协议。它属于服务兼容性契约，不能按普通
 REST 客户端习惯随意删改。
