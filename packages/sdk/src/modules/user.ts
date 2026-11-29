@@ -120,7 +120,7 @@ export class User {
       'get',
       this.sdk.config.apiPath.user.task,
       sTaskList(sTitleItem),
-      { searchParams: { type: 'title', filter: 'all' }, signal },
+      { searchParams: { type: 'title' }, signal },
     )
     return result.list
   }

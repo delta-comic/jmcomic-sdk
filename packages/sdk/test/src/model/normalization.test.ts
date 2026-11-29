@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
 
-import { JMComic, SortType, sNumeric, sSpoiler } from '../../../src'
+import { JMComic, SortType, sNumeric, sSpoiler, sUserMe } from '../../../src'
 
 it('normalizes mixed representations through the comic search endpoint', async () => {
   const category = { id: null, title: null }
@@ -42,4 +42,16 @@ it('decodes the forum spoiler convention', () => {
 it('preserves decimal experience percentages and rejects empty numeric values', () => {
   expect(sNumeric.parse('51.25')).toBe(51.25)
   expect(sNumeric.safeParse('').success).toBe(false)
+})
+
+it('preserves charge progress and decodes email verification on login', () => {
+  const fields = sUserMe.pick({ charge: true, emailverified: true })
+  expect(fields.parse({ charge: '3/10', emailverified: 'yes' })).toEqual({
+    charge: '3/10',
+    emailverified: true,
+  })
+  expect(fields.parse({ charge: 0, emailverified: 'no' })).toEqual({
+    charge: '0',
+    emailverified: false,
+  })
 })

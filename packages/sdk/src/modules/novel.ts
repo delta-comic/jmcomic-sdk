@@ -78,12 +78,8 @@ export class Novel {
     data: PaginationQuery<{ folderId?: Numeric; order?: string }>,
     signal?: AbortSignal,
   ): Promise<PageResult<CommonNovel>> {
-    return this.sdk.requester.request('post', this.sdk.config.apiPath.novel.favorites, sNovelPage, {
-      body: jsonToFormData({
-        page: data.page,
-        folder_id: data.folderId ?? '',
-        o: data.order ?? '',
-      }),
+    return this.sdk.requester.request('get', this.sdk.config.apiPath.novel.favorites, sNovelPage, {
+      searchParams: { page: data.page, folder_id: data.folderId ?? '', o: data.order ?? '' },
       signal,
     })
   }
