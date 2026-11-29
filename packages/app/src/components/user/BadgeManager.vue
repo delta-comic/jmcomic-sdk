@@ -5,14 +5,12 @@ import { onMounted, ref } from 'vue'
 
 import { useTranslate } from '@/i18n'
 import { image } from '@/models/items'
-import { useJmcomic } from '@/runtime/injection'
+import { runtime } from '@/runtime/session'
 import { useAsyncTask } from '@/runtime/useAsyncTask'
 
 import ResolvedImage from '../ResolvedImage.vue'
 
 const translate = useTranslate()
-
-const { runtime } = useJmcomic()
 
 const operationError = ref('')
 const operationLoading = ref(false)

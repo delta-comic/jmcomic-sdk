@@ -1,4 +1,10 @@
-import type { ClientConfig, ClientI18n, ClientNetwork } from '@delta-comic/client'
+import {
+  UniUser,
+  type Context,
+  type ClientConfig,
+  type ClientI18n,
+  type ClientNetwork,
+} from '@delta-comic/client'
 import {
   JMComic,
   sUserMe,
@@ -26,8 +32,8 @@ const parseSession = (value: unknown): JmSession | undefined => {
   return { username: value.username, token: value.token, user: user.data }
 }
 
-export class PluginRuntime {
-  public readonly jm = new JMComic({ checkResponse: true })
+class Session {
+  public readonly jm = new JMComic()
   public categories?: CategoriesResult
   public promotes: PromoteItem[] = []
   public weekBest?: WeekBest
@@ -80,14 +86,8 @@ export class PluginRuntime {
   public async validateSession(signal = this.signal): Promise<LoginUser | undefined> {
     const session = this.jm.auth.session
     if (!session?.token || !session.user) return
-    try {
-      await this.jm.user.getUser({ uid: session.user.uid }, this.combineSignal(signal))
-      return { username: session.username, user: session.user }
-    } catch (error) {
-      if (this.combineSignal(signal).aborted) throw error
-      await this.clearSession()
-      return undefined
-    }
+    await this.jm.user.getUser({ uid: session.user.uid }, this.combineSignal(signal))
+    return { username: session.username, user: session.user }
   }
 
   public async login(data: LoginData, signal = this.signal): Promise<LoginUser> {
@@ -101,15 +101,7 @@ export class PluginRuntime {
     this.signal.throwIfAborted()
     const session = this.jm.auth.session
     if (!session) return
-    await this.config.set(pluginName, {
-      ...this.config.get(pluginName),
-      session: {
-        username: session.username,
-        token: session.token,
-        avs: session.avs,
-        user: session.user,
-      },
-    })
+    await this.config.set(pluginName, { ...this.config.get(pluginName), session })
   }
 
   public async clearSession(): Promise<void> {
@@ -146,4 +138,16 @@ export class PluginRuntime {
     this.promotes = []
     this.weekBest = undefined
   }
+}
+
+export let runtime: Session
+
+export function startSession(ctx: Context) {
+  const session = new Session(ctx.config, ctx.i18n, ctx.network)
+  runtime = session
+  ctx.effect(() => () => {
+    session.shutdown()
+    UniUser.userBase.delete(pluginName)
+  })
+  return session
 }

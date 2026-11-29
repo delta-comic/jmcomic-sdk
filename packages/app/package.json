@@ -1,14 +1,21 @@
 {
   "name": "@delta-comic/plugin-jmcomic",
   "version": "1.0.0-next.8",
-  "private": true,
-  "description": "「天堂支点」",
+  "description": "Delta Comic 禁漫天堂内容与平台服务",
   "license": "UNLICENSED",
   "author": {
     "name": "wenxig",
     "email": "wenxinguo12@gmail.com"
   },
+  "files": [
+    "dist/**/*.d.ts"
+  ],
   "type": "module",
+  "exports": {
+    "./platform": {
+      "types": "./dist/platform.d.ts"
+    }
+  },
   "dependencies": {
     "@delta-comic/client": "catalog:",
     "@delta-comic/jmcomic-sdk": "workspace:*",

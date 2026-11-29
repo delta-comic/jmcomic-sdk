@@ -4,10 +4,9 @@ import type { Content } from '@delta-comic/client'
 import { routeToContent } from '@delta-comic/client'
 import { computed } from 'vue'
 
+import { mapPromoteContent } from '@/adapters/search'
 import JmItemCard from '@/components/JmItemCard.vue'
-import { useJmcomic } from '@/runtime/injection'
-
-const { runtime, search: searchApi } = useJmcomic()
+import { runtime } from '@/runtime/session'
 
 interface Props {
   isActive: boolean
@@ -15,7 +14,7 @@ interface Props {
 }
 
 const props = defineProps<Props>()
-const items = computed(() => runtime.promotes.flatMap(searchApi.mapPromoteContent))
+const items = computed(() => runtime.promotes.flatMap(mapPromoteContent))
 
 const openItem = (item: UniItem) => routeToContent(item.contentType, item.id, item.$thisEp.id, item)
 </script>

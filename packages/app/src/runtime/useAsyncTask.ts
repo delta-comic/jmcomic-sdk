@@ -1,6 +1,6 @@
 import { onBeforeUnmount, shallowRef, type ShallowRef } from 'vue'
 
-import { useJmcomic } from './injection'
+import { runtime } from '@/runtime/session'
 
 export interface AsyncTask<T> {
   data: ShallowRef<T | undefined>
@@ -10,7 +10,6 @@ export interface AsyncTask<T> {
 }
 
 export const useAsyncTask = <T>(task: (signal: AbortSignal) => Promise<T>): AsyncTask<T> => {
-  const { runtime } = useJmcomic()
   const data = shallowRef<T>()
   const error = shallowRef<Error>()
   const loading = shallowRef(false)

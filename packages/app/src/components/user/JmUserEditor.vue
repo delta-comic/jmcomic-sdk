@@ -4,12 +4,10 @@ import { NAlert, NButton, NForm, NFormItem, NInput, NSelect, NSpin } from 'naive
 import { computed, onMounted, reactive, ref } from 'vue'
 
 import { useTranslate } from '@/i18n'
-import { useJmcomic } from '@/runtime/injection'
+import { runtime } from '@/runtime/session'
 import { useAsyncTask } from '@/runtime/useAsyncTask'
 
 const translate = useTranslate()
-
-const { runtime } = useJmcomic()
 
 const uid = computed(() => runtime.jm.auth.session?.user?.uid)
 const form = reactive<Partial<UserEdit>>({})

@@ -26,7 +26,7 @@ import {
 } from '@delta-comic/jmcomic-sdk'
 
 import { contentKeys, pluginName, searchKeys, subscribeKeys } from '@/constants'
-import type { PluginRuntime } from '@/runtime/PluginRuntime'
+import { runtime } from '@/runtime/session'
 
 export type JmContentKind = (typeof contentKeys)[keyof typeof contentKeys]
 
@@ -110,7 +110,11 @@ export class JmUser extends UniUser {
       $$plugin: pluginName,
       avatar: user.photo.includes('nopic')
         ? undefined
-        : { $$plugin: pluginName, pathname: `/media/users/${user.uid}.jpg`, type: 'default' },
+        : {
+            $$plugin: pluginName,
+            pathname: `/media/users/${user.uid}.jpg`,
+            type: 'jmcomic.remotes.images',
+          },
       id: String(user.uid),
       name: user.fname || user.username,
     })
@@ -122,216 +126,181 @@ export class JmUser extends UniUser {
   }
 }
 
-export interface ItemModels {
-  fromCommonComic(comic: CommonComic): UniItem
-  fromRecommendComic(comic: RecommendComic): UniItem
-  fromFullComic(comic: FullComic): UniItem
-  fromBlog(blog: CommonBlog | FullBlog): UniItem
-  fromLessNovel(novel: LessNovel): UniItem
-  fromCommonNovel(novel: CommonNovel): UniItem
-  fromFullNovel(novel: FullNovel): UniItem
-  fromBookAuthor(book: LessBook | BookAuthor): UniItem
-  fromRelatedBook(book: RelatedBook): UniItem
-  fromCommonBook(book: CommonBook): UniItem
-  translateItem(raw: UniItemRaw): UniItem
-  JmUser: typeof JmUser
-}
-
-export const createItems = (runtime: PluginRuntime): ItemModels => {
-  class JmItem extends UniItem {
-    public get meta(): JmItemMeta {
-      const kind = this.$$meta?.kind
-      if (!Object.values(contentKeys).some(value => value === kind))
+class JmItem extends UniItem {
+  public get meta(): JmItemMeta {
+    const kind = this.$$meta?.kind
+    switch (kind) {
+      case 'comic':
+      case 'blog':
+      case 'novel':
+      case 'book-author':
+      case 'book':
+        return { kind, raw: this.$$meta?.raw }
+      default:
         throw new JmApiError('INVALID_RESPONSE', '内容类型无效')
-      switch (kind) {
-        case 'comic':
-        case 'blog':
-        case 'novel':
-        case 'book-author':
-        case 'book':
-          return { kind, raw: this.$$meta?.raw }
-        default:
-          throw new JmApiError('INVALID_RESPONSE', '内容类型无效')
-      }
-    }
-
-    public override async like(signal?: AbortSignal): Promise<unknown> {
-      switch (this.meta.kind) {
-        case contentKeys.comic:
-          return runtime.jm.comic.like({ id: this.id }, signal)
-        case contentKeys.blog:
-          return runtime.jm.blog.like({ id: this.id }, signal)
-        case contentKeys.novel:
-          return runtime.jm.novel.like({ id: this.id }, signal)
-        default:
-          throw new JmApiError('UNSUPPORTED_OPERATION', '画册服务不支持点赞')
-      }
-    }
-
-    public override report(): Promise<never> {
-      return Promise.reject(new JmApiError('UNSUPPORTED_OPERATION', '服务端不支持举报该内容'))
-    }
-
-    public override async sendComment(text: string, signal?: AbortSignal): Promise<unknown> {
-      switch (this.meta.kind) {
-        case contentKeys.comic:
-          return runtime.jm.comic.sendComment(
-            { comicId: this.id, content: text, isSpoiled: false },
-            signal,
-          )
-        case contentKeys.blog:
-          return runtime.jm.blog.sendComment({ id: this.id, content: text }, signal)
-        case contentKeys.novel:
-          return runtime.jm.novel.sendComment(
-            { novelId: this.id, content: text, isSpoiled: false },
-            signal,
-          )
-        default:
-          throw new JmApiError('UNSUPPORTED_OPERATION', '画册服务不支持评论')
-      }
     }
   }
 
-  const fromCommonComic = (comic: CommonComic) =>
-    new JmItem({
-      ...baseItem(contentKeys.comic, comic.id, comic.name, image(comic.image), comic),
-      author: authors(comic.author),
-      categories: categories(
-        [comic.category.title ?? '', comic.category_sub.title ?? ''],
-        'jmcomic.item.category',
-      ),
-      description: comic.description ?? undefined,
-      isLiked: comic.liked,
-      updateTime: normalizeTime(comic.update_at),
-    })
+  public override async like(signal?: AbortSignal): Promise<unknown> {
+    switch (this.meta.kind) {
+      case contentKeys.comic:
+        return runtime.jm.comic.like({ id: this.id }, signal)
+      case contentKeys.blog:
+        return runtime.jm.blog.like({ id: this.id }, signal)
+      case contentKeys.novel:
+        return runtime.jm.novel.like({ id: this.id }, signal)
+      default:
+        throw new JmApiError('UNSUPPORTED_OPERATION', '画册服务不支持点赞')
+    }
+  }
 
-  const fromRecommendComic = (comic: RecommendComic) =>
-    new JmItem({
-      ...baseItem(contentKeys.comic, comic.id, comic.name, image(comic.image), comic),
-      author: authors(comic.author),
-    })
+  public override report(): Promise<never> {
+    return Promise.reject(new JmApiError('UNSUPPORTED_OPERATION', '服务端不支持举报该内容'))
+  }
 
-  const fromFullComic = (comic: FullComic) =>
-    new JmItem({
-      ...baseItem(contentKeys.comic, comic.id, comic.name, image(comic.image), comic),
-      author: authors(comic.author),
-      categories: [
-        ...categories(comic.tags, 'jmcomic.item.tag'),
-        ...categories(comic.works, 'jmcomic.item.work'),
-        ...categories(comic.actors, 'jmcomic.item.actor'),
-      ],
-      commentNumber: Number(comic.comment_total),
-      description: comic.description,
-      epLength: String(comic.series.length),
-      isLiked: comic.liked,
-      length: String(comic.images.length),
-      likeNumber: Number(comic.likes),
-      thisEp: {
-        $$plugin: pluginName,
-        id: String(comic.series_id),
-        name:
-          comic.series.find(series => String(series.id) === String(comic.series_id))?.name ??
-          comic.name,
-      },
-      updateTime: normalizeTime(comic.addtime),
-      viewNumber: Number(comic.total_views),
-    })
+  public override async sendComment(text: string, signal?: AbortSignal): Promise<unknown> {
+    switch (this.meta.kind) {
+      case contentKeys.comic:
+        return runtime.jm.comic.sendComment(
+          { comicId: this.id, content: text, isSpoiled: false },
+          signal,
+        )
+      case contentKeys.blog:
+        return runtime.jm.blog.sendComment({ id: this.id, content: text }, signal)
+      case contentKeys.novel:
+        return runtime.jm.novel.sendComment(
+          { novelId: this.id, content: text, isSpoiled: false },
+          signal,
+        )
+      default:
+        throw new JmApiError('UNSUPPORTED_OPERATION', '画册服务不支持评论')
+    }
+  }
+}
 
-  const blogBase = (blog: CommonBlog | FullBlog) =>
-    ({
-      ...baseItem(contentKeys.blog, blog.id, blog.title, image(blog.photo), blog),
-      author: [
-        {
-          $$plugin: pluginName,
-          $$meta: { user: blog },
-          label: blog.username,
-          description: 'jmcomic.item.author',
-          icon: blog.user_photo?.includes('nopic')
-            ? 'coser'
-            : image(`/media/users/${blog.uid}.jpg`),
-        },
-      ],
-      categories: categories(blog.tags, 'jmcomic.item.tag', searchKeys.blog),
-      commentNumber: Number(blog.total_comments),
-      length: String(blog.content.length),
-      likeNumber: Number(blog.total_likes),
-      updateTime: normalizeTime(blog.date),
-      viewNumber: Number(blog.total_views),
-    }) satisfies UniItemRaw
-
-  const fromBlog = (blog: CommonBlog | FullBlog) => new JmItem(blogBase(blog))
-
-  const novelBase = (novel: LessNovel | CommonNovel | FullNovel): UniItemRaw => ({
-    ...baseItem(contentKeys.novel, novel.id, novel.name, image(novel.image), novel),
-    author: authors(novel.author, { icon: 'coser', subscribe: subscribeKeys.novelAuthor }),
+export const fromCommonComic = (comic: CommonComic): UniItem =>
+  new JmItem({
+    ...baseItem(contentKeys.comic, comic.id, comic.name, image(comic.image), comic),
+    author: authors(comic.author),
+    categories: categories(
+      [comic.category.title ?? '', comic.category_sub.title ?? ''],
+      'jmcomic.item.category',
+    ),
+    description: comic.description ?? undefined,
+    isLiked: comic.liked,
+    updateTime: normalizeTime(comic.update_at),
   })
 
-  const fromLessNovel = (novel: LessNovel) =>
-    new JmItem({ ...novelBase(novel), updateTime: normalizeTime(novel.update_at) })
+export const fromRecommendComic = (comic: RecommendComic): UniItem =>
+  new JmItem({
+    ...baseItem(contentKeys.comic, comic.id, comic.name, image(comic.image), comic),
+    author: authors(comic.author),
+  })
 
-  const fromCommonNovel = (novel: CommonNovel) =>
-    new JmItem({
-      ...novelBase(novel),
-      epLength: String(Number(novel.last_chapter_index) + 1),
-      isLiked: novel.liked,
-      likeNumber: Number(novel.likes),
-      updateTime: normalizeTime(novel.update_at),
-    })
+export const fromFullComic = (comic: FullComic): UniItem =>
+  new JmItem({
+    ...baseItem(contentKeys.comic, comic.id, comic.name, image(comic.image), comic),
+    author: authors(comic.author),
+    categories: [
+      ...categories(comic.tags, 'jmcomic.item.tag'),
+      ...categories(comic.works, 'jmcomic.item.work'),
+      ...categories(comic.actors, 'jmcomic.item.actor'),
+    ],
+    commentNumber: Number(comic.comment_total),
+    description: comic.description,
+    epLength: String(comic.series.length),
+    isLiked: comic.liked,
+    length: String(comic.images.length),
+    likeNumber: Number(comic.likes),
+    thisEp: {
+      $$plugin: pluginName,
+      id: String(comic.series_id),
+      name:
+        comic.series.find(series => String(series.id) === String(comic.series_id))?.name ??
+        comic.name,
+    },
+    updateTime: normalizeTime(comic.addtime),
+    viewNumber: Number(comic.total_views),
+  })
 
-  const fromFullNovel = (novel: FullNovel) =>
-    new JmItem({
-      ...novelBase(novel),
-      categories: categories(novel.tags, 'jmcomic.item.tag', searchKeys.novel),
-      commentNumber: novel.comment_total.length,
-      description: novel.description,
-      epLength: String(novel.series.length),
-      isLiked: novel.liked,
-      likeNumber: Number(novel.likes),
-      thisEp: { $$plugin: pluginName, id: String(novel.series_id), name: novel.name },
-      updateTime: normalizeTime(novel.addtime),
-      viewNumber: Number(novel.total_views),
-    })
+const blogBase = (blog: CommonBlog | FullBlog) =>
+  ({
+    ...baseItem(contentKeys.blog, blog.id, blog.title, image(blog.photo), blog),
+    author: [
+      {
+        $$plugin: pluginName,
+        $$meta: { user: blog },
+        label: blog.username,
+        description: 'jmcomic.item.author',
+        icon: blog.user_photo?.includes('nopic') ? 'coser' : image(`/media/users/${blog.uid}.jpg`),
+      },
+    ],
+    categories: categories(blog.tags, 'jmcomic.item.tag', searchKeys.blog),
+    commentNumber: Number(blog.total_comments),
+    length: String(blog.content.length),
+    likeNumber: Number(blog.total_likes),
+    updateTime: normalizeTime(blog.date),
+    viewNumber: Number(blog.total_views),
+  }) satisfies UniItemRaw
 
-  const fromBookAuthor = (book: LessBook | BookAuthor) => {
-    const id = 'author_id' in book ? book.author_id : book.id
-    const name = 'author_name' in book ? book.author_name : ''
-    return new JmItem({
-      ...baseItem(contentKeys.bookAuthor, id, name, image(book.author_avatar), book),
-      author: authors(name, { icon: 'coser', subscribe: subscribeKeys.creator }),
-      commentSendable: false,
-      updateTime: 'update_date' in book ? normalizeTime(book.update_date) : undefined,
-    })
-  }
+export const fromBlog = (blog: CommonBlog | FullBlog): UniItem => new JmItem(blogBase(blog))
 
-  const fromRelatedBook = (book: RelatedBook) =>
-    new JmItem({
-      ...baseItem(contentKeys.book, book.id, book.work_title, image(book.image), book),
-      categories: categories([book.platform_name], 'jmcomic.item.source', searchKeys.creator),
-      commentSendable: false,
-      updateTime: normalizeTime(book.work_date),
-    })
+const novelBase = (novel: LessNovel | CommonNovel | FullNovel): UniItemRaw => ({
+  ...baseItem(contentKeys.novel, novel.id, novel.name, image(novel.image), novel),
+  author: authors(novel.author, { icon: 'coser', subscribe: subscribeKeys.novelAuthor }),
+})
 
-  const fromCommonBook = (book: CommonBook) =>
-    new JmItem({
-      ...baseItem(contentKeys.book, book.id, book.name, image(book.image), book),
-      author: authors(book.author, { subscribe: subscribeKeys.creator }),
-      commentSendable: false,
-      updateTime: normalizeTime(book.update_at),
-    })
+export const fromLessNovel = (novel: LessNovel): UniItem =>
+  new JmItem({ ...novelBase(novel), updateTime: normalizeTime(novel.update_at) })
 
-  const translateItem = (raw: UniItemRaw) => new JmItem(raw)
-  return {
-    fromCommonComic,
-    fromRecommendComic,
-    fromFullComic,
-    fromBlog,
-    fromLessNovel,
-    fromCommonNovel,
-    fromFullNovel,
-    fromBookAuthor,
-    fromRelatedBook,
-    fromCommonBook,
-    JmUser,
-    translateItem,
-  }
+export const fromCommonNovel = (novel: CommonNovel): UniItem =>
+  new JmItem({
+    ...novelBase(novel),
+    epLength: String(Number(novel.last_chapter_index) + 1),
+    isLiked: novel.liked,
+    likeNumber: Number(novel.likes),
+    updateTime: normalizeTime(novel.update_at),
+  })
+
+export const fromFullNovel = (novel: FullNovel): UniItem =>
+  new JmItem({
+    ...novelBase(novel),
+    categories: categories(novel.tags, 'jmcomic.item.tag', searchKeys.novel),
+    commentNumber: novel.comment_total.length,
+    description: novel.description,
+    epLength: String(novel.series.length),
+    isLiked: novel.liked,
+    likeNumber: Number(novel.likes),
+    thisEp: { $$plugin: pluginName, id: String(novel.series_id), name: novel.name },
+    updateTime: normalizeTime(novel.addtime),
+    viewNumber: Number(novel.total_views),
+  })
+
+export const fromBookAuthor = (book: LessBook | BookAuthor): UniItem => {
+  const id = 'author_id' in book ? book.author_id : book.id
+  const name = 'author_name' in book ? book.author_name : ''
+  return new JmItem({
+    ...baseItem(contentKeys.bookAuthor, id, name, image(book.author_avatar), book),
+    author: authors(name, { icon: 'coser', subscribe: subscribeKeys.creator }),
+    commentSendable: false,
+    updateTime: 'update_date' in book ? normalizeTime(book.update_date) : undefined,
+  })
 }
+
+export const fromRelatedBook = (book: RelatedBook): UniItem =>
+  new JmItem({
+    ...baseItem(contentKeys.book, book.id, book.work_title, image(book.image), book),
+    categories: categories([book.platform_name], 'jmcomic.item.source', searchKeys.creator),
+    commentSendable: false,
+    updateTime: normalizeTime(book.work_date),
+  })
+
+export const fromCommonBook = (book: CommonBook): UniItem =>
+  new JmItem({
+    ...baseItem(contentKeys.book, book.id, book.name, image(book.image), book),
+    author: authors(book.author, { subscribe: subscribeKeys.creator }),
+    commentSendable: false,
+    updateTime: normalizeTime(book.update_at),
+  })
+
+export const translateItem = (raw: UniItemRaw): UniItem => new JmItem(raw)

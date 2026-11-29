@@ -3,12 +3,10 @@ import { NAlert, NButton, NRadio, NRadioGroup, NSpin } from 'naive-ui'
 import { onMounted, ref } from 'vue'
 
 import { useTranslate } from '@/i18n'
-import { useJmcomic } from '@/runtime/injection'
+import { runtime } from '@/runtime/session'
 import { useAsyncTask } from '@/runtime/useAsyncTask'
 
 const translate = useTranslate()
-
-const { runtime } = useJmcomic()
 
 const selected = ref<number>()
 const saving = ref(false)

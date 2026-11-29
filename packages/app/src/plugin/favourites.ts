@@ -1,29 +1,36 @@
-import { type UniItem, type UniItemRaw } from '@delta-comic/client'
+import type { UniItem, UniItemRaw } from '@delta-comic/client'
+import type { PageResult } from '@delta-comic/jmcomic-sdk'
 
 import { contentKeys, pluginName } from '@/constants'
-import type { createItems } from '@/models/items'
-import type { PluginRuntime } from '@/runtime/PluginRuntime'
+import { fromCommonComic, fromCommonNovel } from '@/models/items'
+import { runtime } from '@/runtime/session'
 
-export const createFavourites = (runtime: PluginRuntime, items: ReturnType<typeof createItems>) => {
-  const { fromCommonComic } = items
-  const downloadFavorites = async (signal: AbortSignal) => {
-    const items: UniItem[] = []
-    for (let page = 1; ; page += 1) {
-      const result = await runtime.jm.user.getFavoriteList({ page }, signal)
-      items.push(...result.list.map(fromCommonComic))
-      if (result.list.length === 0 || items.length >= result.total) return items
-    }
+async function collect<T>(
+  fetch: (page: number) => Promise<PageResult<T>>,
+  toItem: (entry: T) => UniItem,
+) {
+  const items: UniItem[] = []
+  for (let page = 1; ; page++) {
+    const result = await fetch(page)
+    items.push(...result.list.map(toItem))
+    if (!result.list.length || items.length >= result.total) return items
   }
+}
 
-  const uploadFavorites = async (items: UniItemRaw[], signal: AbortSignal) => {
-    await Promise.all(
-      items
-        .filter(item => {
-          const type = item.contentType
-          return Array.isArray(type) && type[0] === pluginName && type[1] === contentKeys.comic
-        })
-        .map(item => runtime.jm.comic.favorite({ id: item.id }, signal)),
-    )
+export async function downloadFavorites(signal: AbortSignal) {
+  const { user, novel } = runtime.jm
+  const [comics, novels] = await Promise.all([
+    collect(page => user.getFavoriteList({ page }, signal), fromCommonComic),
+    collect(page => novel.getFavoriteList({ page }, signal), fromCommonNovel),
+  ])
+  return [...comics, ...novels]
+}
+
+export async function uploadFavorites(items: UniItemRaw[], signal: AbortSignal) {
+  for (const item of items) {
+    const type = item.contentType
+    if (!Array.isArray(type) || type[0] !== pluginName) continue
+    if (type[1] === contentKeys.comic) await runtime.jm.comic.favorite({ id: item.id }, signal)
+    if (type[1] === contentKeys.novel) await runtime.jm.novel.favorite({ id: item.id }, signal)
   }
-  return { downloadFavorites, uploadFavorites }
 }

@@ -1,6 +1,7 @@
 const zhCN = {
   jmcomic: {
     action: {
+      checkIn: '签到',
       like: '点赞',
       more: '加载更多',
       reply: '回复',

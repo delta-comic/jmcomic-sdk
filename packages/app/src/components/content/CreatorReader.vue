@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import type { UniContentPage, UniItem } from '@delta-comic/client'
+import { routeToContent, type UniContentPage, type UniItem } from '@delta-comic/client'
 import { NAlert, NButton, NSpin } from 'naive-ui'
-import { onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 
 import JmItemCard from '@/components/JmItemCard.vue'
 import ResolvedImage from '@/components/ResolvedImage.vue'
 import { useTranslate } from '@/i18n'
 import { image } from '@/models/items'
-import { useJmcomic } from '@/runtime/injection'
+import { fromRelatedBook } from '@/models/items'
+import { contentPages as pages } from '@/models/pages'
 import { useAsyncTask } from '@/runtime/useAsyncTask'
 
 const translate = useTranslate()
@@ -18,12 +19,13 @@ interface Props {
 }
 
 const props = defineProps<Props>()
-const { items: itemModels, pages } = useJmcomic()
+
 const creator = useAsyncTask(signal => {
   if (!(props.page instanceof pages['book-author']))
     throw new Error(translate('jmcomic.state.error'))
   return props.page.loadAuthor(signal)
 })
+const works = computed(() => creator.data.value?.related_works.map(fromRelatedBook) ?? [])
 onMounted(creator.run)
 </script>
 
@@ -62,9 +64,10 @@ onMounted(creator.run)
     </div>
     <div class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
       <JmItemCard
-        v-for="work in creator.data.value.related_works"
+        v-for="work in works"
         :key="String(work.id)"
-        :item="itemModels.fromRelatedBook(work)"
+        :item="work"
+        @click="routeToContent(work.contentType, work.id, work.$thisEp.id, work)"
       />
     </div>
   </div>

@@ -3,21 +3,12 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from '@vizejs/vite-plugin/vite-plus'
 import browserslist from 'browserslist'
 import { browserslistToTargets } from 'lightningcss'
-import { lazyPlugins } from 'vite-plus'
+import { lazyPlugins, type Plugin } from 'vite-plus'
 
 import { pluginName } from './src/constants.ts'
 
 export default defineConfig({
   base: './',
-  build: {
-    rollupOptions: {
-      output: {
-        chunkFileNames: '[name]-[hash].js',
-        entryFileNames: chunk => (chunk.name.endsWith('.d') ? 'index.d.ts' : 'index.js'),
-      },
-    },
-    sourcemap: true,
-  },
   css: {
     lightningcss: { targets: browserslistToTargets(browserslist('> 1%, last 2 versions')) },
     transformer: 'lightningcss',
@@ -28,12 +19,22 @@ export default defineConfig({
       import('@tailwindcss/vite'),
     ])
     return [
+      {
+        name: 'jmcomic-inline-decoder',
+        generateBundle(_, bundle) {
+          // Rolldown lists the inlined decoder as a dynamic import of its own entry.
+          for (const chunk of Object.values(bundle))
+            if (chunk.type === 'chunk')
+              chunk.dynamicImports = chunk.dynamicImports.filter(id => id !== chunk.fileName)
+        },
+      } satisfies Plugin,
       tailwindcss(),
       deltaComic({
         id: pluginName,
         name: '禁漫天堂',
-        supportCoreVersion: `3.0.0-next.24`,
-        exports: { './text': './src/text.ts' },
+        entry: './src/main.ts',
+        supportCoreVersion: '3.0.0-next.34',
+        exports: { './platform': './src/platform.ts' },
       }),
     ]
   }),

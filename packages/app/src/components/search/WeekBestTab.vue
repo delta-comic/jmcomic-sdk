@@ -5,12 +5,11 @@ import { routeToContent } from '@delta-comic/client'
 import { NAlert, NButton, NSelect, NSpin } from 'naive-ui'
 import { computed, onMounted, ref, watch } from 'vue'
 
+import { mapWeekContent } from '@/adapters/search'
 import JmItemCard from '@/components/JmItemCard.vue'
 import { useTranslate } from '@/i18n'
-import { useJmcomic } from '@/runtime/injection'
+import { runtime } from '@/runtime/session'
 import { useAsyncTask } from '@/runtime/useAsyncTask'
-
-const { runtime, search: searchApi } = useJmcomic()
 
 const translate = useTranslate()
 
@@ -37,7 +36,7 @@ const list = useAsyncTask(async signal => {
     { id: Number(category.value), type: type.value },
     signal,
   )
-  return searchApi.mapWeekContent(result.list, type.value)
+  return mapWeekContent(result.list, type.value)
 })
 
 const openItem = (item: UniItem) => routeToContent(item.contentType, item.id, item.$thisEp.id, item)

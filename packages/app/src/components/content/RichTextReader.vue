@@ -4,7 +4,7 @@ import { NAlert, NButton, NSpin } from 'naive-ui'
 import { onMounted } from 'vue'
 
 import { useTranslate } from '@/i18n'
-import { useJmcomic } from '@/runtime/injection'
+import { contentPages as pages } from '@/models/pages'
 import { useAsyncTask } from '@/runtime/useAsyncTask'
 
 import SafeRichText from './SafeRichText.vue'
@@ -17,7 +17,7 @@ interface Props {
 }
 
 const props = defineProps<Props>()
-const { pages } = useJmcomic()
+
 const content = useAsyncTask(signal => {
   if (!(props.page instanceof pages.blog || props.page instanceof pages.novel))
     throw new Error(translate('jmcomic.state.error'))

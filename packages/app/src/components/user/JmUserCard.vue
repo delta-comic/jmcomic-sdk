@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import type { UniUser } from '@delta-comic/client'
+import { NButton } from 'naive-ui'
 import { computed } from 'vue'
 
 import ResolvedImage from '@/components/ResolvedImage.vue'
 import { useTranslate } from '@/i18n'
-import { useJmcomic } from '@/runtime/injection'
+import { JmUser } from '@/models/items'
+import { runtime } from '@/runtime/session'
+import { useAsyncTask } from '@/runtime/useAsyncTask'
 
 const translate = useTranslate()
+const checkIn = useAsyncTask(async signal => {
+  await runtime.jm.user.dailyCheck(signal)
+  return true
+})
 
 interface Props {
   user: UniUser
@@ -14,8 +21,8 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), { isSmall: false })
-const { items } = useJmcomic()
-const jmUser = computed(() => (props.user instanceof items.JmUser ? props.user : undefined))
+
+const jmUser = computed(() => (props.user instanceof JmUser ? props.user : undefined))
 </script>
 
 <template>
@@ -36,6 +43,17 @@ const jmUser = computed(() => (props.user instanceof items.JmUser ? props.user :
         {{ translate('jmcomic.user.level', { level: Number(jmUser.customUser.user.level) }) }} ·
         {{ jmUser.customUser.user.level_name }}
       </p>
+      <NButton
+        v-if="!isSmall"
+        :loading="checkIn.loading.value"
+        :disabled="checkIn.data.value"
+        @click="checkIn.run"
+      >
+        {{
+          translate(checkIn.data.value ? 'jmcomic.progress.checkInDone' : 'jmcomic.action.checkIn')
+        }}
+      </NButton>
+      <p v-if="checkIn.error.value">{{ checkIn.error.value.message }}</p>
       <div v-if="!isSmall" class="mt-3 grid grid-cols-2 gap-2 text-sm md:grid-cols-4">
         <span>{{ translate('jmcomic.user.coin') }}: {{ jmUser.customUser.user.coin }}</span>
         <span>{{ translate('jmcomic.user.charge') }}: {{ jmUser.customUser.user.charge }}</span>

@@ -5,12 +5,12 @@ import { onMounted } from 'vue'
 
 import ResolvedImage from '@/components/ResolvedImage.vue'
 import { useTranslate } from '@/i18n'
-import { useJmcomic } from '@/runtime/injection'
+import { contentPages as pages } from '@/models/pages'
 import { useAsyncTask } from '@/runtime/useAsyncTask'
 
 const props = defineProps<{ page: UniContentPage; union?: UniItem }>()
 const translate = useTranslate()
-const { pages } = useJmcomic()
+
 const images = useAsyncTask(signal => {
   if (!(props.page instanceof pages.comic || props.page instanceof pages.book)) {
     throw new Error(translate('jmcomic.state.error'))
