@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
 
-import { JMComic, SortType, sNumeric, sSpoiler, sUserMe } from '../../../src'
+import { JMComic, SortType, sNumeric, sPromoteItem, sSpoiler, sUserMe } from '../../../src'
 
 it('normalizes mixed representations through the comic search endpoint', async () => {
   const category = { id: null, title: null }
@@ -26,7 +26,14 @@ it('normalizes mixed representations through the comic search endpoint', async (
     ).resolves.toMatchObject({
       total: 2,
       list: [
-        { id: 42, name: '123', author: '001', liked: false, is_favorite: true },
+        {
+          id: 42,
+          image: '/media/albums/42_3x4.jpg',
+          name: '123',
+          author: '001',
+          liked: false,
+          is_favorite: true,
+        },
         { id: 43, liked: true, is_favorite: false },
       ],
     })
@@ -54,4 +61,15 @@ it('preserves charge progress and decodes email verification on login', () => {
     charge: '0',
     emailverified: false,
   })
+})
+
+it('selects the cover convention from the promotion type for identical item shapes', () => {
+  const item = { id: '42', author: '', name: '', update_at: 1 }
+  const group = { id: 1, title: '', slug: '', filter_val: '', content: [item] }
+  expect(sPromoteItem.parse({ ...group, type: 'novels' }).content[0]?.image).toBe(
+    '/media/novels/42_tmb.jpg',
+  )
+  expect(sPromoteItem.parse({ ...group, type: 'library' }).content[0]?.image).toBe(
+    '/media/library/album/42/thumb/album.jpg',
+  )
 })

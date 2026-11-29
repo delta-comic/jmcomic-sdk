@@ -178,7 +178,7 @@ export const createPages = (
           ...detail,
           id: related.id,
           name: related.name,
-          images: related.image,
+          image: related.image,
           author: related.author,
           addtime: related.chapter_update_at,
           likes: related.likes,
@@ -261,7 +261,7 @@ export const createPages = (
         id: pages.id,
         platform_name: '',
         work_date: detail.work_date,
-        work_image: pages.images[0]?.image ?? `/media/library/album/${this.id}/thumb/album.jpg`,
+        image: pages.image,
         work_title: detail.work_title || pages.name,
       })
     }

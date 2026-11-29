@@ -43,11 +43,11 @@ const normalizeTime = (value: number | string | undefined): number | undefined =
   return Number.isNaN(parsed) ? undefined : parsed
 }
 
-export const image = (comicId: string, meta?: Record<string, unknown>): UniImageRaw => ({
+export const image = (path: string, meta?: Record<string, unknown>): UniImageRaw => ({
   $$plugin: pluginName,
   $$meta: meta,
   forkNamespace: 'jmcomic.remotes.images',
-  path: `/media/photos/${comicId}`,
+  path: path.replace(/^\//, ''),
 })
 
 const categories = (values: string[], group: string, method: string = searchKeys.keyword) =>
@@ -213,13 +213,7 @@ export const createItems = (runtime: PluginRuntime): ItemModels => {
 
   const fromFullComic = (comic: FullComic) =>
     new JmItem({
-      ...baseItem(
-        contentKeys.comic,
-        comic.id,
-        comic.name,
-        image(comic.images[0] ?? `/media/albums/${comic.id}_3x4.jpg`),
-        comic,
-      ),
+      ...baseItem(contentKeys.comic, comic.id, comic.name, image(comic.image), comic),
       author: authors(comic.author),
       categories: [
         ...categories(comic.tags, 'jmcomic.item.tag'),
@@ -268,13 +262,7 @@ export const createItems = (runtime: PluginRuntime): ItemModels => {
   const fromBlog = (blog: CommonBlog | FullBlog) => new JmItem(blogBase(blog))
 
   const novelBase = (novel: LessNovel | CommonNovel | FullNovel): UniItemRaw => ({
-    ...baseItem(
-      contentKeys.novel,
-      novel.id,
-      novel.name,
-      image('images' in novel ? novel.images : novel.image),
-      novel,
-    ),
+    ...baseItem(contentKeys.novel, novel.id, novel.name, image(novel.image), novel),
     author: authors(novel.author, { icon: 'coser', subscribe: subscribeKeys.novelAuthor }),
   })
 
@@ -317,7 +305,7 @@ export const createItems = (runtime: PluginRuntime): ItemModels => {
 
   const fromRelatedBook = (book: RelatedBook) =>
     new JmItem({
-      ...baseItem(contentKeys.book, book.id, book.work_title, image(book.work_image), book),
+      ...baseItem(contentKeys.book, book.id, book.work_title, image(book.image), book),
       categories: categories([book.platform_name], 'jmcomic.item.source', searchKeys.creator),
       commentSendable: false,
       updateTime: normalizeTime(book.work_date),

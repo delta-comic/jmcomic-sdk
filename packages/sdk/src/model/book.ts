@@ -2,13 +2,14 @@ import { z } from 'zod'
 
 import { sNumeric } from './utils'
 
-export const sCommonBook = z.object({
-  author: z.string(),
-  id: sNumeric,
-  image: z.string(),
-  name: z.string(),
-  update_at: sNumeric,
+const withBookImage = <T extends { id: number }>(book: T) => ({
+  ...book,
+  image: `/media/library/album/${book.id}/thumb/album.jpg`,
 })
+
+export const sCommonBook = z
+  .object({ author: z.string(), id: sNumeric, name: z.string(), update_at: sNumeric })
+  .transform(withBookImage)
 
 export const sLessBook = z.object({
   id: sNumeric,
@@ -18,13 +19,14 @@ export const sLessBook = z.object({
   background_image: z.string(),
 })
 
-export const sRelatedBook = z.object({
-  id: sNumeric,
-  work_image: z.string(),
-  work_title: z.string(),
-  work_date: z.string(),
-  platform_name: z.string(),
-})
+export const sRelatedBook = z
+  .object({
+    id: sNumeric,
+    work_title: z.string(),
+    work_date: z.string(),
+    platform_name: z.string(),
+  })
+  .transform(withBookImage)
 
 export const sBookAuthor = z.object({
   work_title: z.string().optional().default(''),
@@ -48,15 +50,17 @@ export const sBookRelates = z.object({
   related_works: z.array(sRelatedBook),
 })
 
-export const sBookContents = z.object({
-  id: sNumeric,
-  name: z.string(),
-  total_page: sNumeric,
-  images: z.array(z.object({ page: sNumeric, image: z.string() })),
-  content: z.string(),
-  addtime: sNumeric,
-  adddt: z.string(),
-})
+export const sBookContents = z
+  .object({
+    id: sNumeric,
+    name: z.string(),
+    total_page: sNumeric,
+    images: z.array(z.object({ page: sNumeric, image: z.string() })),
+    content: z.string(),
+    addtime: sNumeric,
+    adddt: z.string(),
+  })
+  .transform(withBookImage)
 export type CommonBook = z.output<typeof sCommonBook>
 
 export type LessBook = z.output<typeof sLessBook>

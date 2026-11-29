@@ -5,14 +5,17 @@ import { sCommonComic } from './comic'
 import { sLessNovel } from './novel'
 import { sNumeric } from './utils'
 
-export const sPromoteItem = z.object({
+const promoteFields = {
   id: sNumeric,
   title: z.string(),
   slug: z.string(),
-  type: z.string(),
   filter_val: z.union([sNumeric, z.literal('').transform(() => null)]),
-  content: z.array(z.union([sCommonComic, sCommonBook, sLessNovel])),
-})
+}
+export const sPromoteItem = z.union([
+  z.object({ ...promoteFields, type: z.literal('novels'), content: z.array(sLessNovel) }),
+  z.object({ ...promoteFields, type: z.literal('library'), content: z.array(sCommonBook) }),
+  z.object({ ...promoteFields, type: z.string(), content: z.array(sCommonComic) }),
+])
 
 export const sWeekBest = z.object({
   categories: z.array(z.object({ id: sNumeric, title: z.string(), time: z.string() })),

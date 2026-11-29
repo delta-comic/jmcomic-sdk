@@ -13,17 +13,13 @@ import type {
   UserMe,
 } from '..'
 import { jsonToFormData } from '../helpers'
-import { sCommonComic } from '../model/comic'
+import { sSavedComic } from '../model/comic'
 import { sBadgeItem, sTitleItem, sUserEdit } from '../model/user'
-import { sFlag, sMutationResult, sNumeric } from '../model/utils'
+import { sMutationResult, sNumeric } from '../model/utils'
 import { JmApiError } from '../types'
 
 const sDailyInfo = z.object({ daily_id: sNumeric })
 const sTaskList = <T extends z.ZodType>(item: T) => z.object({ list: z.array(item) })
-const sSavedComic = sCommonComic.extend({
-  is_favorite: sFlag.optional().default(true),
-  liked: sFlag.optional().default(false),
-})
 const sComicPage = z.object({
   list: z.array(sSavedComic),
   total: sNumeric,
