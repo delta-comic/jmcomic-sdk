@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { UniItem } from '@delta-comic/client'
+import  {  } from '@delta-comic/client/ui'
 import { computed } from 'vue'
 
 import ResolvedImage from '@/components/ResolvedImage.vue'

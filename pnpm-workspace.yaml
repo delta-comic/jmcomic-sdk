@@ -12,7 +12,7 @@ catalog:
   web-worker: ^1.5.0
   wasm-pack: 0.15.1
   commander: ^15.1.0
-  '@delta-comic/release-cli': ^3.0.0-next.34
+  '@delta-comic/release-cli': ^3.0.0-next.36
   '@semantic-release/changelog': ^7.0.0
   '@semantic-release/release-notes-generator': ^14.1.1
   semantic-release: ^25.0.9
@@ -25,7 +25,7 @@ catalog:
   rolldown-plugin-dts: ^0.30.2
   '@commitlint/cli': ^21.2.4
   '@commitlint/config-conventional': ^21.2.4
-  '@delta-comic/client': ^3.0.0-next.34
+  '@delta-comic/client': ^3.0.0-next.36
   typebox: ^1.4.7
   '@octokit/rest': ^22.0.1
   '@pinia/colada': ^1.4.9
@@ -102,8 +102,8 @@ minimumReleaseAgeExclude:
   - '@cspell/filetypes@10.6.0'
   - '@cspell/rpc@10.6.0'
   - '@cspell/url@10.6.0'
-  - '@delta-comic/client@3.0.0-next.34'
-  - '@delta-comic/release-cli@3.0.0-next.34'
+  - '@delta-comic/client@3.0.0-next.34 || 3.0.0-next.36'
+  - '@delta-comic/release-cli@3.0.0-next.34 || 3.0.0-next.36'
   - '@tsrs/darwin-arm64@7.1.0-beta.tsrs6'
   - '@tsrs/darwin-x64@7.1.0-beta.tsrs6'
   - '@tsrs/linux-arm64-gnu@7.1.0-beta.tsrs6'
